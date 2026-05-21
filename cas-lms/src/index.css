@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cas-bg: #f2f5f3;
+    --cas-surface: #f7faf8;
+    --cas-card: #f9fbf9;
+    --cas-primary: #2d7d4c;
+    --cas-primary-hover: #256b40;
+    --cas-border: #e4eae6;
+    accent-color: #2d7d4c;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--cas-bg);
+    color: #1e2a24;
+    @apply dark:bg-dark-900 dark:text-slate-100 transition-colors duration-300;
+  }
+
+  /* Softer default focus ring */
+  :focus-visible {
+    outline-color: #52a06e;
+  }
+}
+
+/* ─── LIGHT MODE ─────────────────────────────────────────────────────────────── */
+
+.bg-pattern {
+  background-color: #f2f5f3;
+  background-image:
+    linear-gradient(rgba(45, 125, 76, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 125, 76, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-mesh-light {
+  background-color: #f2f5f3;
+  background-image:
+    radial-gradient(ellipse at 15% 40%, rgba(82, 160, 110, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(45, 125, 76, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(37, 107, 64, 0.07) 0%, transparent 50%);
+}
+
+/* ─── DARK MODE ──────────────────────────────────────────────────────────────── */
+
+.dark .bg-pattern {
+  background-color: #111916;
+  background-image:
+    linear-gradient(rgba(71, 155, 106, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(71, 155, 106, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-mesh-dark {
+  background-color: #111916;
+  background-image:
+    radial-gradient(ellipse at 15% 40%, rgba(71, 155, 106, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(45, 125, 76, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(29, 87, 52, 0.1) 0%, transparent 50%);
+}
+
+/* ─── DASHBOARD SURFACE PATTERN ─────────────────────────────────────────────── */
+
+.bg-surface-pattern {
+  background-image: none;
+}
+
+.dark .bg-surface-pattern {
+  background-image: none;
+}
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #a9d1b7;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #2d3d35;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #52a06e;
+}
+
+/* ─── UTILITIES ──────────────────────────────────────────────────────────────── */
+.theme-transition { @apply transition-colors duration-300; }
+
+.glass {
+  background: rgba(249, 251, 249, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(228, 234, 230, 0.9);
+  box-shadow: 0 1px 3px rgba(30, 42, 36, 0.04);
+}
+
+.dark .glass {
+  background: rgba(26, 36, 32, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(45, 61, 53, 0.5);
+}
+
+.dark .glow-primary {
+  box-shadow: 0 0 20px rgba(71, 155, 106, 0.18), 0 0 40px rgba(45, 125, 76, 0.08);
+}
+
+/* Animation delays */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }

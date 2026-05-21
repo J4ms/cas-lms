@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "CAS LMS",
+    "slug": "cas-lms-mobile",
+    "version": "1.0.0",
+    "sdkVersion": "55.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0b14"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cas.lms"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3b5bff"
+      },
+      "package": "com.cas.lms",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow CAS LMS to access your photos to set a profile picture."
+        }
+      ]
+    ]
+  }
+}
