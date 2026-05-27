@@ -15,6 +15,8 @@ DELETE FROM messages;
 DELETE FROM notifications;
 DELETE FROM announcements;
 DELETE FROM events;
+DELETE FROM attendance;
+DELETE FROM grade_weights;
 DELETE FROM enrollments;
 DELETE FROM lessons;
 DELETE FROM courses;
@@ -28,6 +30,8 @@ ALTER TABLE messages AUTO_INCREMENT = 1;
 ALTER TABLE notifications AUTO_INCREMENT = 1;
 ALTER TABLE announcements AUTO_INCREMENT = 1;
 ALTER TABLE events AUTO_INCREMENT = 1;
+ALTER TABLE attendance AUTO_INCREMENT = 1;
+ALTER TABLE grade_weights AUTO_INCREMENT = 1;
 ALTER TABLE enrollments AUTO_INCREMENT = 1;
 ALTER TABLE lessons AUTO_INCREMENT = 1;
 ALTER TABLE courses AUTO_INCREMENT = 1;
@@ -114,12 +118,12 @@ INSERT INTO lessons (id, course_id, title, content, instructor_id, file_type, fi
 
 -- Assessments (depends on users, courses)
 INSERT INTO assessments (id, course_id, title, description, instructor_id, type, max_score, due_date, time_limit, open_time, close_time, guide_file, questions, created_at) VALUES
-(1, 1, 'HTML Quiz',          'Test your knowledge of HTML tags and structure.',    3, 'quiz',     50,  '2026-05-20', 30,  '08:00 AM', '11:59 PM', '', NULL, '2026-05-01 00:00:00'),
-(2, 1, 'JS Midterm Exam',    'Covers variables, loops, functions, and the DOM.',   3, 'exam',     100, '2026-05-22', 60,  '09:00 AM', '11:00 AM', '', NULL, '2026-05-05 00:00:00'),
+(1, 1, 'HTML Quiz',          'Test your knowledge of HTML tags and structure.',    3, 'quiz',     50,  '2026-05-20', 30,  '08:00 AM', '11:59 PM', '', '[{"id":"q1","type":"multiple_choice","question":"What does HTML stand for?","options":["Hyper Text Markup Language","High Tech Modern Language","Hyper Transfer Markup Language","Home Tool Markup Language"],"correctAnswer":"Hyper Text Markup Language","points":10},{"id":"q2","type":"identification","question":"What CSS property changes text color?","correctAnswer":"color","points":10},{"id":"q3","type":"multiple_choice","question":"Which tag is the largest heading?","options":["<h6>","<h1>","<heading>","<head>"],"correctAnswer":"<h1>","points":10},{"id":"q4","type":"select_multiple","question":"Which are valid CSS display values? (Select all)","options":["block","inline","flex","grid","circle"],"correctAnswers":["block","inline","flex","grid"],"points":10},{"id":"q5","type":"identification","question":"Image alternate text attribute?","correctAnswer":"alt","points":10}]', '2026-05-01 00:00:00'),
+(2, 1, 'JS Midterm Exam',    'Covers variables, loops, functions, and the DOM.',   3, 'exam',     100, '2026-05-22', 60,  '09:00 AM', '11:00 AM', '', '[{"id":"q1","type":"multiple_choice","question":"Keyword for a constant in JavaScript?","options":["var","let","const","define"],"correctAnswer":"const","points":20},{"id":"q2","type":"identification","question":"Method to parse a string to integer?","correctAnswer":"parseInt","points":20},{"id":"q3","type":"multiple_choice","question":"typeof null returns?","options":["null","undefined","object","number"],"correctAnswer":"object","points":20},{"id":"q4","type":"select_multiple","question":"JavaScript data types?","options":["string","number","boolean","integer","float"],"correctAnswers":["string","number","boolean"],"points":20},{"id":"q5","type":"identification","question":"Strict equality operator?","correctAnswer":"===","points":20}]', '2026-05-05 00:00:00'),
 (3, 2, 'Python Activity 1',  'Data wrangling exercise using Pandas.',              4, 'activity', 100, '2026-05-18', NULL, '',        '',         '', NULL, '2026-05-03 00:00:00'),
 (4, 3, 'UI/UX Final Project','Design a complete mobile app prototype.',            3, 'activity', 100, '2026-05-25', NULL, '',        '',         '', NULL, '2026-05-08 00:00:00'),
-(5, 4, 'React Native Quiz',  'Quiz on components, navigation, and state.',         5, 'quiz',     50,  '2026-05-21', 30,  '10:00 AM', '11:59 PM', '', NULL, '2026-05-10 00:00:00'),
-(6, 9, 'ENSA Module 1 Exam', 'Enterprise networking concepts and configuration.',  3, 'exam',     100, '2026-06-01', 90,  '09:00 AM', '12:00 PM', '', NULL, '2026-05-14 00:00:00');
+(5, 4, 'React Native Quiz',  'Quiz on components, navigation, and state.',         5, 'quiz',     50,  '2026-05-21', 30,  '10:00 AM', '11:59 PM', '', '[{"id":"q1","type":"multiple_choice","question":"React Native uses which language?","options":["Java","JavaScript","Python","C#"],"correctAnswer":"JavaScript","points":25},{"id":"q2","type":"identification","question":"CLI tool for React Native projects?","correctAnswer":"expo","points":25}]', '2026-05-10 00:00:00'),
+(6, 9, 'ENSA Module 1 Exam', 'Enterprise networking concepts and configuration.',  3, 'exam',     100, '2026-06-01', 90,  '09:00 AM', '12:00 PM', '', '[{"id":"q1","type":"multiple_choice","question":"OSI layer for routing?","options":["Layer 2","Layer 3","Layer 4","Layer 7"],"correctAnswer":"Layer 3","points":50},{"id":"q2","type":"identification","question":"Default subnet mask for Class C?","correctAnswer":"255.255.255.0","points":50}]', '2026-05-14 00:00:00');
 
 -- Grades (depends on users, courses)
 INSERT INTO grades (id, student_id, course_id, level, semester, quarter, term, score, remarks, instructor_id, created_at) VALUES
@@ -185,6 +189,35 @@ INSERT INTO events (id, title, date, time, course_id, type) VALUES
 (7, 'Marketing Seminar',   '2026-05-23', '1:00 PM',  5,    'seminar'),
 (8, 'Math Quiz Bee',       '2026-05-27', '10:00 AM', 8,    'exam'),
 (9, 'Graduation Rehearsal','2026-06-05', '8:00 AM',  NULL, 'event');
+
+-- Attendance
+INSERT INTO attendance (id, name, role, date, time, status) VALUES
+(1, 'Ava Mitchell',   'student', '2026-05-13', '08:53 AM', 'present'),
+(2, 'Maria Santos',   'student', '2026-05-13', '09:12 AM', 'excused'),
+(3, 'Juan Dela Cruz', 'student', '2026-05-13', '09:00 AM', 'absent'),
+(4, 'Dr. Sarah Chen', 'teacher', '2026-05-13', '08:40 AM', 'present'),
+(5, 'Prof. James Lee','teacher', '2026-05-13', '08:46 AM', 'decision'),
+(6, 'Sofia Lim',      'student', '2026-05-14', '08:58 AM', 'present'),
+(7, 'Carlos Garcia',  'teacher', '2026-05-14', '09:07 AM', 'absent');
+
+-- Grade Weights (editable percentages)
+-- Grades 1-10: quarters
+INSERT INTO grade_weights (level_type, grade_level, period_key, weight) VALUES
+('basic', 1,  'q1', 25), ('basic', 1,  'q2', 25), ('basic', 1,  'q3', 25), ('basic', 1,  'q4', 25),
+('basic', 2,  'q1', 25), ('basic', 2,  'q2', 25), ('basic', 2,  'q3', 25), ('basic', 2,  'q4', 25),
+('basic', 3,  'q1', 25), ('basic', 3,  'q2', 25), ('basic', 3,  'q3', 25), ('basic', 3,  'q4', 25),
+('basic', 4,  'q1', 25), ('basic', 4,  'q2', 25), ('basic', 4,  'q3', 25), ('basic', 4,  'q4', 25),
+('basic', 5,  'q1', 25), ('basic', 5,  'q2', 25), ('basic', 5,  'q3', 25), ('basic', 5,  'q4', 25),
+('basic', 6,  'q1', 25), ('basic', 6,  'q2', 25), ('basic', 6,  'q3', 25), ('basic', 6,  'q4', 25),
+('basic', 7,  'q1', 25), ('basic', 7,  'q2', 25), ('basic', 7,  'q3', 25), ('basic', 7,  'q4', 25),
+('basic', 8,  'q1', 25), ('basic', 8,  'q2', 25), ('basic', 8,  'q3', 25), ('basic', 8,  'q4', 25),
+('basic', 9,  'q1', 25), ('basic', 9,  'q2', 25), ('basic', 9,  'q3', 25), ('basic', 9,  'q4', 25),
+('basic', 10, 'q1', 25), ('basic', 10, 'q2', 25), ('basic', 10, 'q3', 25), ('basic', 10, 'q4', 25);
+
+-- Grades 11-12: terms (same default weights)
+INSERT INTO grade_weights (level_type, grade_level, period_key, weight) VALUES
+('shs', 11, 'prelim', 25), ('shs', 11, 'midterm', 25), ('shs', 11, 'semis', 25), ('shs', 11, 'finals', 25),
+('shs', 12, 'prelim', 25), ('shs', 12, 'midterm', 25), ('shs', 12, 'semis', 25), ('shs', 12, 'finals', 25);
 
 -- Assessment Submissions (depends on assessments, users — must be last)
 INSERT INTO assessment_submissions (id, assessment_id, student_id, answers, score, submitted_at, graded_at, auto_graded) VALUES

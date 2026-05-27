@@ -1172,5 +1172,63 @@
       "courseId": 4,
       "type": "deadline"
     }
+  ],
+  "attendance": [
+    {
+      "id": 1,
+      "name": "Ava Mitchell",
+      "role": "student",
+      "date": "2026-05-13",
+      "time": "08:53 AM",
+      "status": "present"
+    },
+    {
+      "id": 2,
+      "name": "Maria Santos",
+      "role": "student",
+      "date": "2026-05-13",
+      "time": "09:12 AM",
+      "status": "excused"
+    },
+    {
+      "id": 3,
+      "name": "Juan Dela Cruz",
+      "role": "student",
+      "date": "2026-05-13",
+      "time": "09:00 AM",
+      "status": "absent"
+    },
+    {
+      "id": 4,
+      "name": "Dr. Sarah Chen",
+      "role": "teacher",
+      "date": "2026-05-13",
+      "time": "08:40 AM",
+      "status": "present"
+    },
+    {
+      "id": 5,
+      "name": "Prof. James Lee",
+      "role": "teacher",
+      "date": "2026-05-13",
+      "time": "08:46 AM",
+      "status": "decision"
+    },
+    {
+      "id": 6,
+      "name": "Sofia Lim",
+      "role": "student",
+      "date": "2026-05-14",
+      "time": "08:58 AM",
+      "status": "present"
+    },
+    {
+      "id": 7,
+      "name": "Carlos Garcia",
+      "role": "teacher",
+      "date": "2026-05-14",
+      "time": "09:07 AM",
+      "status": "absent"
+    }
   ]
 }

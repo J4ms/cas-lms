@@ -56,7 +56,7 @@ Open `http://localhost:5173` in your browser.
 
 | Setting | File | Typical value |
 |---|---|---|
-| API URL | `.env` → `VITE_API_BASE` | `http://localhost/cas-lms-backend` (XAMPP) or `http://localhost:3001` (JSON) |
+| API URL | `.env` → `VITE_API_BASE` | `http://localhost/cas-lms-backend` (XAMPP) or `http://localhost:3002` (JSON) |
 | Fallback if no `.env` | `src/services/api.ts` line 3 | Same URLs as above |
 
 After editing `.env`, **restart** `npm run dev` so Vite picks up the change.
@@ -97,7 +97,7 @@ No MySQL or XAMPP required — good for quick development or demos.
 
 Set in `.env`:
 ```env
-VITE_API_BASE=http://localhost:3001
+VITE_API_BASE=http://localhost:3002
 ```
 
 Also update `src/services/api.ts` — change the `loginUser` function to:
@@ -133,7 +133,7 @@ npm run dev
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start Vite dev server |
-| `npm run server` | Start JSON Server on port 3001 |
+| `npm run server` | Start JSON Server on port 3002 |
 | `npm run dev:all` | Start both JSON Server + Vite together |
 | `npm run build` | Build for production |
 | `npm run preview` | Preview production build |

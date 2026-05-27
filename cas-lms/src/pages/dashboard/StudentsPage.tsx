@@ -211,8 +211,9 @@ export default function StudentsPage() {
         <input type="text" placeholder="Search students..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-dark-700 border border-slate-200 dark:border-dark-500 rounded-xl text-sm dark:text-gray-300 focus:outline-none focus:border-primary-300" />
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 overflow-visible">
-        <table className="w-full">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px]">
           <thead>
             <tr className="border-b border-slate-200 dark:border-dark-600 bg-slate-50/80 dark:bg-dark-700/50">
               <th className="text-left text-xs font-medium text-slate-400 px-6 py-4">Student</th>
@@ -296,6 +297,7 @@ export default function StudentsPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </motion.div>
 
       {/* Create Modal */}

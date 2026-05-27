@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { BookOpen, Clock, Users, Search, Plus, Loader2, X, Copy, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { getCourses, getUsers, createCourse } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useRealtimeSync } from '../../context/RealtimeSyncContext'
@@ -144,6 +145,17 @@ export default function CoursesPage() {
           </button>
         )}
       </motion.div>
+
+      {isTeacher && (
+        <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl p-3 flex items-center justify-between">
+          <p className="text-xs text-primary-700 dark:text-primary-300">
+            Open your teaching workspace to view each subject with materials, assessments, grades, and enrolled students.
+          </p>
+          <Link to="/dashboard/teacher" className="text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 px-3 py-1.5 rounded-lg">
+            Open Workspace
+          </Link>
+        </div>
+      )}
 
       {/* Filters */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-wrap items-center gap-3">

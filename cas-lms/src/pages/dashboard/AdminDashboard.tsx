@@ -40,9 +40,9 @@ export default function AdminDashboard() {
   const flaggedStudents = data.students.filter(s => s.flagged)
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col lg:flex-row gap-6">
       {/* Main Content */}
-      <div className="flex-1 space-y-6">
+      <div className="flex-1 min-w-0 space-y-6">
         {/* Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
@@ -107,7 +107,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Right Panel */}
-      <div className="w-72 space-y-4 hidden lg:block">
+      <div className="w-full lg:w-72 space-y-4 flex-shrink-0">
         {/* Flagged Students */}
         <div className="bg-surface-card dark:bg-dark-800 rounded-2xl p-4 border border-slate-200 dark:border-dark-600">
           <h4 className="text-xs font-semibold text-slate-400 uppercase mb-3">Flagged Students</h4>

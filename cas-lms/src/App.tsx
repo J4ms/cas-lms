@@ -11,6 +11,7 @@ import CoursesPage from './pages/dashboard/CoursesPage'
 import StudentsPage from './pages/dashboard/StudentsPage'
 import MessagesPage from './pages/dashboard/MessagesPage'
 import CalendarPage from './pages/dashboard/CalendarPage'
+import AttendancePage from './pages/dashboard/AttendancePage'
 import EnrollmentsPage from './pages/dashboard/EnrollmentsPage'
 import InstructorsPage from './pages/dashboard/InstructorsPage'
 import SettingsPage from './pages/dashboard/SettingsPage'
@@ -50,6 +51,7 @@ function App() {
                 <Route path="students" element={<StudentsPage />} />
                 <Route path="messages" element={<MessagesPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
+                <Route path="attendance" element={<AttendancePage />} />
                 <Route path="enrollments" element={<EnrollmentsPage />} />
                 <Route path="instructors" element={<InstructorsPage />} />
                 <Route path="settings" element={<SettingsPage />} />

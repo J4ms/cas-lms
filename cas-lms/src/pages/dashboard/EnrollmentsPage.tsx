@@ -120,7 +120,8 @@ export default function EnrollmentsPage() {
 
       {/* Table */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 overflow-hidden">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px]">
           <thead>
             <tr className="bg-slate-50/80 dark:bg-dark-700/50 border-b border-slate-200 dark:border-dark-600">
               <th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-5 py-3">Student</th>
@@ -173,6 +174,7 @@ export default function EnrollmentsPage() {
             {filtered.length === 0 && <tr><td colSpan={6} className="text-center py-10 text-sm text-slate-400">No enrollments found.</td></tr>}
           </tbody>
         </table>
+        </div>
       </motion.div>
 
       {/* Create Modal */}

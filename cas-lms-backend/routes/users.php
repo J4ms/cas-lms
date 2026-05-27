@@ -112,7 +112,7 @@ if ($method === 'POST' && $id === null) {
     }
 
     $stmt = $db->prepare('INSERT INTO users (name, email, password, role, avatar, student_id, employee_id, department, grade_level, strand, enrolled_at, flagged, flag_reason, tags, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-    $stmt->bind_param('sssssssssssiss', $name, $email, $password, $role, $avatar, $studentId, $employeeId, $dept, $gradeLevel, $strand, $enrolledAt, $flagged, $flagReason, $tags, $createdAt);
+    $stmt->bind_param('sssssssssssisss', $name, $email, $password, $role, $avatar, $studentId, $employeeId, $dept, $gradeLevel, $strand, $enrolledAt, $flagged, $flagReason, $tags, $createdAt);
     $stmt->execute();
     $newId = $db->insert_id;
     $stmt->close();

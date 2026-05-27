@@ -1,14 +1,22 @@
-import { useState, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { User, Lock, Sun, Moon, Monitor, Save, Loader2, Check, Camera } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
-import { updateUser, uploadAvatar, resolveAvatarUrl } from '../../services/api'
+import { getGradeWeights, resolveAvatarUrl, updateGradeWeight, updateUser, uploadAvatar } from '../../services/api'
+
+interface GradeWeightRow {
+  id: number
+  levelType: 'basic' | 'shs'
+  gradeLevel: number
+  periodKey: string
+  weight: number
+}
 
 export default function SettingsPage() {
   const { user, login, updateAvatar } = useAuth()
   const { theme, toggleTheme } = useTheme()
-  const [activeTab, setActiveTab] = useState<'profile' | 'password' | 'appearance'>('profile')
+  const [activeTab, setActiveTab] = useState<'profile' | 'password' | 'appearance' | 'grading'>('profile')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
@@ -103,6 +111,91 @@ export default function SettingsPage() {
     { id: 'appearance' as const, label: 'Appearance', icon: Sun },
   ]
 
+  const isAdmin = user?.role === 'admin'
+  const visibleTabs = isAdmin ? [...tabs, { id: 'grading' as const, label: 'Grading', icon: Monitor }] : tabs
+
+  // Grading weights editor (admin)
+  const [weights, setWeights] = useState<GradeWeightRow[]>([])
+  const [weightsLoading, setWeightsLoading] = useState(false)
+  const [weightsSaving, setWeightsSaving] = useState(false)
+  const [weightsError, setWeightsError] = useState('')
+
+  useEffect(() => {
+    async function load() {
+      if (!isAdmin || activeTab !== 'grading') return
+      setWeightsError('')
+      setWeightsLoading(true)
+      try {
+        const res = await getGradeWeights()
+        setWeights(res.data)
+      } catch (e) {
+        console.error(e)
+        setWeightsError('Failed to load grade weights. Make sure XAMPP backend is updated.')
+      } finally {
+        setWeightsLoading(false)
+      }
+    }
+    load()
+  }, [activeTab, isAdmin])
+
+  const basicByGrade = useMemo(() => {
+    const out: Record<number, Record<string, GradeWeightRow>> = {}
+    for (const row of weights.filter((w) => w.levelType === 'basic')) {
+      out[row.gradeLevel] ||= {}
+      out[row.gradeLevel][row.periodKey] = row
+    }
+    return out
+  }, [weights])
+
+  const shsByGrade = useMemo(() => {
+    const out: Record<number, Record<string, GradeWeightRow>> = {}
+    for (const row of weights.filter((w) => w.levelType === 'shs')) {
+      out[row.gradeLevel] ||= {}
+      out[row.gradeLevel][row.periodKey] = row
+    }
+    return out
+  }, [weights])
+
+  const setWeightDraft = (id: number, nextWeight: number) => {
+    setWeights((prev) => prev.map((w) => (w.id === id ? { ...w, weight: nextWeight } : w)))
+  }
+
+  const saveWeights = async () => {
+    setWeightsError('')
+    setWeightsSaving(true)
+    try {
+      // validate each grade sums to 100
+      for (let g = 1; g <= 10; g++) {
+        const r = basicByGrade[g]
+        if (!r) continue
+        const sum = ['q1', 'q2', 'q3', 'q4'].reduce((s, k) => s + (r[k]?.weight || 0), 0)
+        if (Math.round(sum) !== 100) {
+          throw new Error(`Grade ${g} quarters must total 100%. Currently ${sum}%.`)
+        }
+      }
+      for (const g of [11, 12]) {
+        const r = shsByGrade[g]
+        if (!r) continue
+        const sum = ['prelim', 'midterm', 'semis', 'finals'].reduce((s, k) => s + (r[k]?.weight || 0), 0)
+        if (Math.round(sum) !== 100) {
+          throw new Error(`Grade ${g} terms must total 100%. Currently ${sum}%.`)
+        }
+      }
+
+      // persist all rows (simple + reliable)
+      for (const row of weights) {
+        await updateGradeWeight(row.id, Number(row.weight))
+      }
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch (e) {
+      const msg = (e as Error)?.message || 'Failed to save grade weights'
+      setWeightsError(msg)
+    } finally {
+      setWeightsSaving(false)
+    }
+  }
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
@@ -117,7 +210,7 @@ export default function SettingsPage() {
         transition={{ delay: 0.1 }}
         className="flex gap-1 bg-slate-100 dark:bg-dark-700 p-1 rounded-xl w-fit"
       >
-        {tabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
@@ -226,6 +319,119 @@ export default function SettingsPage() {
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
               {saved ? 'Saved!' : 'Save Changes'}
             </button>
+          </div>
+        )}
+
+        {activeTab === 'grading' && isAdmin && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Grading Weights</h3>
+              <p className="text-sm text-slate-400 dark:text-slate-500">
+                Edit the percentage per quarter (Grades 1–10) and per term (Grades 11–12). Each grade must total 100%.
+              </p>
+            </div>
+
+            {weightsError && (
+              <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-lg">
+                {weightsError}
+              </div>
+            )}
+
+            {weightsLoading ? (
+              <div className="flex items-center justify-center h-40">
+                <Loader2 className="w-6 h-6 text-primary-600 animate-spin" />
+              </div>
+            ) : (
+              <div className="space-y-8">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">Grades 1–10 (Quarters)</h4>
+                  <div className="overflow-x-auto border border-slate-200 dark:border-dark-600 rounded-xl">
+                    <table className="w-full min-w-[720px]">
+                      <thead className="bg-slate-50 dark:bg-dark-700/50 border-b border-slate-200 dark:border-dark-600">
+                        <tr>
+                          <th className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 px-4 py-3">Grade</th>
+                          {['Q1', 'Q2', 'Q3', 'Q4'].map((q) => (
+                            <th key={q} className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 px-4 py-3">{q} (%)</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-dark-600">
+                        {Array.from({ length: 10 }, (_, i) => i + 1).map((g) => {
+                          const row = basicByGrade[g] || {}
+                          return (
+                            <tr key={g}>
+                              <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200 font-medium">Grade {g}</td>
+                              {(['q1', 'q2', 'q3', 'q4'] as const).map((k) => (
+                                <td key={k} className="px-4 py-3">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={row[k]?.weight ?? 0}
+                                    onChange={(e) => row[k] && setWeightDraft(row[k].id, Number(e.target.value))}
+                                    className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-dark-500 bg-white dark:bg-dark-700 text-sm"
+                                  />
+                                </td>
+                              ))}
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">Grades 11–12 (Terms, 2 Semesters)</h4>
+                  <p className="text-xs text-slate-400 mb-3">
+                    These term weights apply to both semesters (1st and 2nd). Prelim/Midterm/Semis/Finals must total 100%.
+                  </p>
+                  <div className="overflow-x-auto border border-slate-200 dark:border-dark-600 rounded-xl">
+                    <table className="w-full min-w-[720px]">
+                      <thead className="bg-slate-50 dark:bg-dark-700/50 border-b border-slate-200 dark:border-dark-600">
+                        <tr>
+                          <th className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 px-4 py-3">Grade</th>
+                          {['Prelim', 'Midterm', 'Semis', 'Finals'].map((t) => (
+                            <th key={t} className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 px-4 py-3">{t} (%)</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-dark-600">
+                        {[11, 12].map((g) => {
+                          const row = shsByGrade[g] || {}
+                          return (
+                            <tr key={g}>
+                              <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200 font-medium">Grade {g}</td>
+                              {(['prelim', 'midterm', 'semis', 'finals'] as const).map((k) => (
+                                <td key={k} className="px-4 py-3">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={row[k]?.weight ?? 0}
+                                    onChange={(e) => row[k] && setWeightDraft(row[k].id, Number(e.target.value))}
+                                    className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-dark-500 bg-white dark:bg-dark-700 text-sm"
+                                  />
+                                </td>
+                              ))}
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <button
+                  onClick={saveWeights}
+                  disabled={weightsSaving}
+                  className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50 transition-colors"
+                >
+                  {weightsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+                  {saved ? 'Saved!' : 'Save Weights'}
+                </button>
+              </div>
+            )}
           </div>
         )}
 

@@ -48,14 +48,14 @@ export default function NotificationsPanel({ isOpen, onClose }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-[100]"
           />
           <motion.div
             initial={{ opacity: 0, y: -10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 top-12 w-[min(100vw-1rem,24rem)] bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 shadow-xl z-50 overflow-hidden"
+            className="fixed right-4 top-16 w-[min(100vw-2rem,24rem)] bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 shadow-xl z-[120] overflow-hidden"
           >
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-dark-600">
               <div className="flex items-center gap-2">

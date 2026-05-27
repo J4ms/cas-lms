@@ -79,6 +79,13 @@ export const createAnnouncement = (data: Record<string, unknown>) => api.post('/
 // Events
 export const getEvents = () => api.get('/events')
 export const createEvent = (data: Record<string, unknown>) => api.post('/events', data)
+export const getAttendance = () => api.get('/attendance')
+export const createAttendance = (data: Record<string, unknown>) => api.post('/attendance', data)
+export const updateAttendance = (id: number, data: Record<string, unknown>) => api.patch(`/attendance/${id}`, data)
+
+// Grade weights
+export const getGradeWeights = () => api.get('/gradeWeights')
+export const updateGradeWeight = (id: number, weight: number) => api.patch(`/gradeWeights/${id}`, { weight })
 
 // Lessons
 export const getLessons = () => api.get('/lessons')

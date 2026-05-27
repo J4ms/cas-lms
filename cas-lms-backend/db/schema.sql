@@ -169,6 +169,26 @@ CREATE TABLE IF NOT EXISTS events (
   FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL
 );
 
+-- Attendance
+CREATE TABLE IF NOT EXISTS attendance (
+  id     INT AUTO_INCREMENT PRIMARY KEY,
+  name   VARCHAR(150) NOT NULL,
+  role   ENUM('student','teacher') NOT NULL,
+  date   DATE NOT NULL,
+  time   VARCHAR(50) DEFAULT '',
+  status ENUM('present','absent','excused','decision') NOT NULL DEFAULT 'present'
+);
+
+-- Grade Weights (editable grading percentages)
+CREATE TABLE IF NOT EXISTS grade_weights (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  level_type ENUM('basic','shs') NOT NULL,
+  grade_level INT NOT NULL,
+  period_key VARCHAR(20) NOT NULL,
+  weight     DECIMAL(6,2) NOT NULL DEFAULT 0,
+  UNIQUE KEY uniq_grade_weight (level_type, grade_level, period_key)
+);
+
 -- ─── MIGRATIONS (safe to re-run on existing databases) ───────────────────────
 
 -- Add employee_id if upgrading from a schema that didn't have it

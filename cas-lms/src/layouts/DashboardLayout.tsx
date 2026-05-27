@@ -23,8 +23,9 @@ import {
   Menu,
   X,
   Award,
+  ClipboardCheck,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Role-based sidebar links
 const adminLinks = [
@@ -36,6 +37,7 @@ const adminLinks = [
   { icon: Award, label: 'Grades', path: '/dashboard/grades', id: 'grades' },
   { icon: MessageSquare, label: 'Messages', path: '/dashboard/messages', id: 'messages' },
   { icon: Calendar, label: 'Calendar', path: '/dashboard/calendar', id: 'calendar' },
+  { icon: ClipboardCheck, label: 'Attendance', path: '/dashboard/attendance', id: 'attendance' },
 ]
 
 const teacherLinks = [
@@ -45,6 +47,7 @@ const teacherLinks = [
   { icon: Award, label: 'Grades', path: '/dashboard/grades', id: 'grades' },
   { icon: MessageSquare, label: 'Messages', path: '/dashboard/messages', id: 'messages' },
   { icon: Calendar, label: 'Calendar', path: '/dashboard/calendar', id: 'calendar' },
+  { icon: ClipboardCheck, label: 'Attendance', path: '/dashboard/attendance', id: 'attendance' },
 ]
 
 const studentLinks = [
@@ -54,6 +57,7 @@ const studentLinks = [
   { icon: ClipboardList, label: 'Assessments', path: '/dashboard/assessments', id: 'assessments' },
   { icon: MessageSquare, label: 'Messages', path: '/dashboard/messages', id: 'messages' },
   { icon: Calendar, label: 'Calendar', path: '/dashboard/calendar', id: 'calendar' },
+  { icon: ClipboardCheck, label: 'My Attendance', path: '/dashboard/attendance', id: 'attendance' },
 ]
 
 export default function DashboardLayout() {
@@ -65,6 +69,12 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const handleLogout = () => {
     logout()
@@ -150,7 +160,7 @@ export default function DashboardLayout() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col">
         {/* Top bar */}
         <header className="relative z-30 bg-surface-card dark:bg-dark-800 border-b border-slate-200 dark:border-dark-600 px-4 md:px-8 py-4 flex items-center justify-between transition-colors duration-300">
           <div className="flex items-center gap-4">
@@ -166,6 +176,14 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-3 md:gap-4">
+            <div className="hidden xl:flex flex-col items-end leading-tight mr-2">
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                {now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              </span>
+              <span className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-wide">
+                {now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+            </div>
             {/* Search */}
             <div className="relative hidden md:block">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -353,6 +371,7 @@ function getPageTitle(pathname: string): string {
     '/dashboard/students': 'Students',
     '/dashboard/messages': 'Messages',
     '/dashboard/calendar': 'Calendar',
+    '/dashboard/attendance': 'Attendance',
     '/dashboard/enrollments': 'Enrollments',
     '/dashboard/instructors': 'Instructors',
     '/dashboard/settings': 'Settings',

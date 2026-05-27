@@ -87,6 +87,12 @@ switch ($resource) {
     case 'events':
         require __DIR__ . '/routes/events.php';
         break;
+    case 'attendance':
+        require __DIR__ . '/routes/attendance.php';
+        break;
+    case 'gradeWeights':
+        require __DIR__ . '/routes/grade_weights.php';
+        break;
     default:
         respondError('Not found', 404);
 }

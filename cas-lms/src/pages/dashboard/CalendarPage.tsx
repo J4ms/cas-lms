@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2, ClipboardCheck } from 'lucide-react'
 import { getEvents } from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 import { useRealtimeSync } from '../../context/RealtimeSyncContext'
 
 interface Event {
@@ -22,32 +24,26 @@ const eventColors: Record<string, string> = {
 }
 
 export default function CalendarPage() {
+  const { user } = useAuth()
   const { syncVersion } = useRealtimeSync()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 4)) // May 2026
+  const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [selectedDay, setSelectedDay] = useState<number | null>(new Date().getDate())
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await getEvents()
-        setEvents(res.data)
+        const eventsRes = await getEvents()
+        setEvents(eventsRes.data)
       } catch (err) {
-        console.error('Failed to fetch events:', err)
+        console.error('Failed to fetch calendar data:', err)
       } finally {
         setLoading(false)
       }
     }
     fetchData()
   }, [syncVersion])
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-      </div>
-    )
-  }
 
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const year = currentMonth.getFullYear()
@@ -61,13 +57,33 @@ export default function CalendarPage() {
 
   const today = new Date()
   const isToday = (day: number) => day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
-
   const monthName = currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })
 
-  const todayEvents = events.filter((e) => {
-    const eventDate = new Date(e.date)
-    return eventDate.getDate() === 13 && eventDate.getMonth() === 4 && eventDate.getFullYear() === 2026
-  })
+  const selectedDateIso = useMemo(() => {
+    if (!selectedDay) return null
+    const d = new Date(year, month, selectedDay)
+    const yyyy = d.getFullYear()
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
+    return `${yyyy}-${mm}-${dd}`
+  }, [month, selectedDay, year])
+
+  const selectedEvents = useMemo(() => {
+    if (!selectedDateIso) return []
+    return events.filter((event) => event.date === selectedDateIso)
+  }, [events, selectedDateIso])
+
+  const selectedDateLabel = selectedDateIso
+    ? new Date(selectedDateIso).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    : 'No date selected'
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -91,7 +107,6 @@ export default function CalendarPage() {
       </motion.div>
 
       <div className="grid lg:grid-cols-4 gap-6">
-        {/* Calendar Grid */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,12 +122,15 @@ export default function CalendarPage() {
             {calendarDays.map((day, i) => (
               <div
                 key={i}
+                onClick={() => day && setSelectedDay(day)}
                 className={`text-center py-3 text-sm rounded-lg cursor-pointer transition-all duration-200 ${
-                  day && isToday(day)
+                  day && selectedDay === day
                     ? 'bg-primary-600 text-white font-medium shadow-lg shadow-primary-200 dark:shadow-primary-900/30'
+                    : day && isToday(day)
+                    ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 font-medium'
                     : day
                     ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700'
-                    : ''
+                    : 'cursor-default'
                 }`}
               >
                 {day || ''}
@@ -121,43 +139,50 @@ export default function CalendarPage() {
           </div>
         </motion.div>
 
-        {/* Today's Events */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 p-6"
         >
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-4">Today's Events</h3>
+          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{selectedDateLabel}</h3>
+
+          {(user?.role === 'admin' || user?.role === 'teacher') && (
+            <Link
+              to="/dashboard/attendance"
+              className="mt-3 mb-4 flex items-center gap-2 p-3 rounded-xl bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors"
+            >
+              <ClipboardCheck className="w-4 h-4 flex-shrink-0" />
+              Open Attendance — mark students with time & status
+            </Link>
+          )}
+
+          {user?.role === 'student' && (
+            <Link
+              to="/dashboard/attendance"
+              className="mt-3 mb-4 flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-dark-700 border border-slate-200 dark:border-dark-600 text-slate-600 dark:text-slate-300 text-xs font-medium"
+            >
+              <ClipboardCheck className="w-4 h-4 flex-shrink-0" />
+              View my attendance record
+            </Link>
+          )}
+
+          <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Events</h4>
           <div className="space-y-3">
-            {todayEvents.length > 0 ? todayEvents.map((event, i) => (
+            {selectedEvents.length > 0 ? selectedEvents.map((event, i) => (
               <motion.div
                 key={event.id}
                 initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.1 }}
+                transition={{ delay: 0.3 + i * 0.08 }}
                 className={`p-3 rounded-xl border ${eventColors[event.type] || eventColors.lecture}`}
               >
                 <p className="text-sm font-medium">{event.title}</p>
                 <p className="text-xs opacity-70 mt-0.5">{event.time}</p>
               </motion.div>
             )) : (
-              <p className="text-sm text-slate-400 dark:text-slate-500">No events today</p>
+              <p className="text-sm text-slate-400 dark:text-slate-500">No events for this date</p>
             )}
-
-            <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 mt-6 mb-2">All Events</h4>
-            {events.map((event, i) => (
-              <motion.div
-                key={event.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 + i * 0.05 }}
-                className={`p-3 rounded-xl border ${eventColors[event.type] || eventColors.lecture}`}
-              >
-                <p className="text-sm font-medium">{event.title}</p>
-                <p className="text-xs opacity-70 mt-0.5">{event.date} • {event.time}</p>
-              </motion.div>
-            ))}
           </div>
         </motion.div>
       </div>

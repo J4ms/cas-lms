@@ -47,7 +47,9 @@ http://localhost/phpmyadmin
 - Paste the contents of `db/schema.sql` → click **Go**
 - Go to the **SQL** tab again → paste `db/seed.sql` → click **Go**
 
-> The seed script uses `TRUNCATE` before inserting, so it's safe to run multiple times.
+> The seed script uses `DELETE` before inserting, so it's safe to run multiple times.
+
+> **Assessments show "0 questions"?** Run `db/patch_assessment_questions.sql` in phpMyAdmin (or re-run full `seed.sql`) — older MySQL seeds had empty quiz questions.
 
 ### 4. Verify the setup
 
@@ -292,6 +294,14 @@ npm run dev:all
 | POST | `/announcements` | Create announcement |
 | GET | `/events` | All events |
 | POST | `/events` | Create event |
+
+### Attendance
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/attendance` | All attendance records |
+| GET | `/attendance?date=2026-05-13` | Attendance by date |
+| GET | `/attendance?role=student` | Attendance by role |
+| PATCH | `/attendance/:id` | Update status/time/name/role/date |
 
 ---
 

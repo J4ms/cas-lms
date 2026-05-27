@@ -11,7 +11,7 @@ import { useRealtimeSync } from '../../context/RealtimeSyncContext'
 interface Assessment {
   id: number; courseId: number; title: string; description: string
   type: string; maxScore: number; dueDate: string; guideFile?: string
-  questions: Question[]
+  questions?: Question[]
 }
 interface Question {
   id: string; type: 'multiple_choice' | 'identification' | 'select_multiple'
@@ -22,6 +22,7 @@ interface Submission {
   id: number; assessmentId: number; studentId: number
   score: number | null; submittedAt: string
   fileName?: string; fileNote?: string
+  answers?: Record<string, unknown> | null
 }
 
 export default function AssessmentsPage() {
@@ -53,23 +54,39 @@ export default function AssessmentsPage() {
     try {
       const enrollRes = await getEnrollments()
       const myEnrollments = enrollRes.data.filter(
-        (e: { studentId: number; status: string }) => e.studentId === user.id && e.status === 'Active'
+        (e: { studentId: number; status: string }) =>
+          Number(e.studentId) === Number(user.id) && e.status === 'Active',
       )
-      const courseIds = myEnrollments.map((e: { courseId: number }) => e.courseId)
+      const courseIds: number[] = Array.from(
+        new Set<number>(myEnrollments.map((e: { courseId: number }) => Number(e.courseId))),
+      )
       const allAssessments: Assessment[] = []
       for (const cid of courseIds) {
         const res = await getAssessmentsByCourse(cid)
         allAssessments.push(...res.data)
       }
-      setAssessments(allAssessments)
+      const normalized = allAssessments.map((a) => ({
+        ...a,
+        questions: Array.isArray(a.questions) ? a.questions : [],
+      }))
+      setAssessments(normalized)
       const subsRes = await getAssessmentSubmissionsByStudent(user.id)
       setSubmissions(subsRes.data)
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
   }
 
-  const isSubmitted = (id: number) => submissions.some(s => s.assessmentId === id)
-  const getSubmission = (id: number) => submissions.find(s => s.assessmentId === id)
+  const isSubmitted = (id: number) =>
+    submissions.some((s) => Number(s.assessmentId) === Number(id))
+  const getSubmission = (id: number) =>
+    submissions.find((s) => Number(s.assessmentId) === Number(id))
+
+  const submissionFileName = (sub?: Submission) => {
+    if (!sub) return ''
+    if (sub.fileName) return sub.fileName
+    const answers = sub.answers as { fileName?: string } | undefined
+    return answers?.fileName || ''
+  }
 
   // ── Quiz / Exam ──────────────────────────────────────────────────────────
   const startAssessment = (a: Assessment) => {
@@ -81,7 +98,8 @@ export default function AssessmentsPage() {
     setSubmitting(true)
     try {
       let score = 0
-      currentAssessment.questions.forEach(q => {
+      const questions = currentAssessment.questions || []
+      questions.forEach(q => {
         const answer = answers[q.id]
         if (q.type === 'multiple_choice' || q.type === 'identification') {
           if (typeof answer === 'string' && answer.toLowerCase().trim() === (q.correctAnswer || '').toLowerCase().trim())
@@ -126,10 +144,11 @@ export default function AssessmentsPage() {
       await createAssessmentSubmission({
         assessmentId: activityAssessment.id,
         studentId: user.id,
-        answers: {},
-        fileName: activityFile?.name || '',
-        fileNote: activityNote,
-        score: null,
+        answers: {
+          fileName: activityFile?.name || '',
+          fileNote: activityNote,
+        },
+        score: 0,
         submittedAt: new Date().toISOString().split('T')[0],
         gradedAt: null,
         autoGraded: false,
@@ -207,8 +226,8 @@ export default function AssessmentsPage() {
                         <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                           Submitted
                         </span>
-                        {sub?.fileName && (
-                          <span className="text-xs text-slate-400 ml-1">— {sub.fileName}</span>
+                        {submissionFileName(sub) && (
+                          <span className="text-xs text-slate-400 ml-1">— {submissionFileName(sub)}</span>
                         )}
                         {sub?.score != null ? (
                           <span className="text-sm font-bold text-slate-800 dark:text-slate-100 ml-2">
@@ -258,8 +277,8 @@ export default function AssessmentsPage() {
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{a.title}</h4>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {a.questions.length} questions · Max: {a.maxScore} pts · Due: {a.dueDate}
+                      <p className="text-xs text-slate-400 mt-0.5">
+                          {(a.questions || []).length} questions · Max: {a.maxScore} pts · Due: {a.dueDate}
                         </p>
                         {a.description && (
                           <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">{a.description}</p>
@@ -411,7 +430,7 @@ export default function AssessmentsPage() {
                 <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-dark-600">
                   <div>
                     <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{currentAssessment.title}</h3>
-                    <p className="text-xs text-slate-400">{currentAssessment.questions.length} questions · {currentAssessment.maxScore} pts</p>
+                    <p className="text-xs text-slate-400">{(currentAssessment.questions || []).length} questions · {currentAssessment.maxScore} pts</p>
                   </div>
                   <button onClick={() => setShowTakeModal(false)} className="text-slate-400 hover:text-gray-600 dark:hover:text-gray-200">
                     <X className="w-5 h-5" />
@@ -431,7 +450,7 @@ export default function AssessmentsPage() {
                       </button>
                     </div>
                   ) : (
-                    currentAssessment.questions.map((q, qi) => (
+                    (currentAssessment.questions || []).map((q, qi) => (
                       <div key={q.id} className="bg-slate-50 dark:bg-dark-700 rounded-xl p-4">
                         <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mb-3">
                           <span className="text-primary-600 dark:text-primary-400 mr-2">Q{qi + 1}.</span>

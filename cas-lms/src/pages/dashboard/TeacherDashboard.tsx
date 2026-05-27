@@ -80,7 +80,12 @@ export default function TeacherDashboard() {
         const [coursesRes, usersRes] = await Promise.all([getCourses(), getUsers()])
         const tc = coursesRes.data.filter((c: Course) => c.instructorId === user?.id)
         setMyCourses(tc)
-        if (tc.length > 0) setSelectedCourse(tc[0])
+        setSelectedCourse((prev) => {
+          if (!tc.length) return null
+          if (!prev) return tc[0]
+          const stillExists = tc.find((c: Course) => c.id === prev.id)
+          return stillExists || tc[0]
+        })
         setStudents(usersRes.data.filter((u: Student) => u.role === 'student'))
       } catch (err) { console.error(err) }
       finally { setLoading(false) }
@@ -131,7 +136,8 @@ export default function TeacherDashboard() {
     } catch (err) { console.error(err) } finally { setSaving(false) }
   }
 
-  const isSHS = selectedCourse?.level === 'Senior High School'
+  const gradeNum = Number(String(selectedCourse?.gradeLevel || '').match(/\d+/)?.[0] || 0)
+  const isSHS = gradeNum >= 11
 
   // Handlers
   const handlePostLesson = async () => {
@@ -146,11 +152,14 @@ export default function TeacherDashboard() {
   }
 
   const handlePostAssessment = async () => {
-    if (!assessTitle || !selectedCourse || questions.length === 0) return
+    if (!assessTitle || !selectedCourse) return
+    const needsQuestions = assessType === 'quiz' || assessType === 'exam'
+    if (needsQuestions && questions.length === 0) return
     setSaving(true)
     try {
-      const maxScore = questions.reduce((s, q) => s + q.points, 0)
-      await createAssessment({ courseId: selectedCourse.id, title: assessTitle, description: assessDesc, instructorId: user?.id, type: assessType, maxScore, dueDate: assessDueDate, timeLimit: assessTimeLimit, openTime: assessOpenTime, closeTime: assessCloseTime, guideFile: assessGuideFile?.name || '', createdAt: new Date().toISOString().split('T')[0], questions })
+      const normalizedQuestions = needsQuestions ? questions : []
+      const maxScore = needsQuestions ? normalizedQuestions.reduce((s, q) => s + q.points, 0) : 100
+      await createAssessment({ courseId: selectedCourse.id, title: assessTitle, description: assessDesc, instructorId: user?.id, type: assessType, maxScore, dueDate: assessDueDate, timeLimit: assessTimeLimit, openTime: assessOpenTime, closeTime: assessCloseTime, guideFile: assessGuideFile?.name || '', createdAt: new Date().toISOString().split('T')[0], questions: normalizedQuestions })
       setShowAssessmentModal(false); setAssessTitle(''); setAssessDesc(''); setQuestions([]); setAssessTimeLimit(30); setAssessOpenTime(''); setAssessCloseTime(''); setAssessGuideFile(null)
       loadData(selectedCourse.id)
       invalidate()
@@ -194,12 +203,34 @@ export default function TeacherDashboard() {
   if (myCourses.length === 0) return <div className="text-center py-16"><FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" /><p className="text-slate-400">No subjects yet. Create one from "My Subjects".</p></div>
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-6 min-h-[calc(100vh-200px)]">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col xl:flex-row gap-6 min-h-[calc(100vh-200px)]">
       {/* Main Content Area */}
       <div className="flex-1 min-w-0">
         {/* Header with course name + tabs */}
         <div className="bg-surface-card dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-dark-600 mb-6">
           <div className="p-5 pb-0">
+            {/* Mobile / tablet subject switcher (xl uses right panel) */}
+            <div className="xl:hidden mb-4">
+              <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-2">
+                Select Subject
+              </label>
+              <select
+                value={selectedCourse?.id || 0}
+                onChange={(e) => {
+                  const nextId = Number(e.target.value)
+                  const next = myCourses.find((c) => c.id === nextId) || null
+                  if (next) setSelectedCourse(next)
+                }}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-dark-500 bg-white dark:bg-dark-700 text-sm text-slate-700 dark:text-slate-200"
+              >
+                {myCourses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">{selectedCourse?.name}</h2>
               <button onClick={copyCode} className="flex items-center gap-1 text-[10px] font-mono font-bold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 px-2.5 py-1 rounded-lg border border-primary-200 dark:border-primary-800 hover:bg-primary-100 transition-colors">
@@ -288,15 +319,17 @@ export default function TeacherDashboard() {
               <button onClick={() => { resetGradeForm(); setShowGradeModal(true) }} className="flex items-center gap-1.5 bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-700"><Plus className="w-3 h-3" />Post Grade</button>
             </div>
             <div className="bg-surface-card dark:bg-dark-800 rounded-xl border border-slate-200 dark:border-dark-600 overflow-hidden">
-              <table className="w-full">
-                <thead><tr className="bg-slate-50/80 dark:bg-dark-700/50 border-b border-slate-200 dark:border-dark-600"><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">Student</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">{isSHS ? 'Sem / Term' : 'Quarter'}</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">Score</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5"></th></tr></thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-dark-700">
-                  {grades.map(g => { const s = students.find(st => st.id === g.studentId); return (
-                    <tr key={g.id}><td className="px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300">{s?.name || `#${g.studentId}`}</td><td className="px-4 py-2.5 text-[10px] text-slate-400">{isSHS ? `${g.semester} – ${g.term}` : g.quarter}</td><td className="px-4 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100">{g.score}</td><td className="px-4 py-2.5 flex gap-2"><button onClick={() => { setEditingGradeId(g.id); setGradeStudentId(g.studentId); setGradeScore(String(g.score)); setGradeRemarks(g.remarks); setGradeTerm(g.term); setGradeSemester(g.semester||''); setGradeQuarter(g.quarter||''); setShowGradeModal(true) }} className="text-[10px] text-primary-600">Edit</button><button onClick={() => handleDeleteGrade(g.id)} className="text-[10px] text-red-500">Del</button></td></tr>
-                  )})}
-                  {grades.length === 0 && <tr><td colSpan={4} className="text-center py-8 text-xs text-slate-400">No grades posted.</td></tr>}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[500px]">
+                  <thead><tr className="bg-slate-50/80 dark:bg-dark-700/50 border-b border-slate-200 dark:border-dark-600"><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">Student</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">{isSHS ? 'Sem / Term' : 'Quarter'}</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5">Score</th><th className="text-left text-[10px] font-semibold text-slate-400 uppercase px-4 py-2.5"></th></tr></thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-dark-700">
+                    {grades.map(g => { const s = students.find(st => st.id === g.studentId); return (
+                      <tr key={g.id}><td className="px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300">{s?.name || `#${g.studentId}`}</td><td className="px-4 py-2.5 text-[10px] text-slate-400">{isSHS ? `${g.semester} – ${g.term}` : g.quarter}</td><td className="px-4 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100">{g.score}</td><td className="px-4 py-2.5 flex gap-2"><button onClick={() => { setEditingGradeId(g.id); setGradeStudentId(g.studentId); setGradeScore(String(g.score)); setGradeRemarks(g.remarks); setGradeTerm(g.term); setGradeSemester(g.semester||''); setGradeQuarter(g.quarter||''); setShowGradeModal(true) }} className="text-[10px] text-primary-600">Edit</button><button onClick={() => handleDeleteGrade(g.id)} className="text-[10px] text-red-500">Del</button></td></tr>
+                    )})}
+                    {grades.length === 0 && <tr><td colSpan={4} className="text-center py-8 text-xs text-slate-400">No grades posted.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -326,9 +359,9 @@ export default function TeacherDashboard() {
       </div>
 
       {/* Right Panel */}
-      <div className="w-64 space-y-4 hidden xl:block flex-shrink-0">
+      <div className="w-full xl:w-64 space-y-4 flex-shrink-0">
         {/* Subject Selector */}
-        <div className="bg-surface-card dark:bg-dark-800 rounded-2xl p-4 border border-slate-200 dark:border-dark-600">
+        <div className="bg-surface-card dark:bg-dark-800 rounded-2xl p-4 border border-slate-200 dark:border-dark-600 hidden xl:block">
           <p className="text-[10px] font-semibold text-slate-400 uppercase mb-2">Subjects</p>
           <div className="space-y-1">
             {myCourses.map(c => (
@@ -419,7 +452,7 @@ export default function TeacherDashboard() {
               </div>
             ))}
           </div>
-          <button onClick={handlePostAssessment} disabled={saving||!assessTitle||questions.length===0} className="w-full bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 flex items-center justify-center gap-2">{saving && <Loader2 className="w-4 h-4 animate-spin" />}Post Assessment</button>
+          <button onClick={handlePostAssessment} disabled={saving||!assessTitle||((assessType === 'quiz' || assessType === 'exam') && questions.length===0)} className="w-full bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 flex items-center justify-center gap-2">{saving && <Loader2 className="w-4 h-4 animate-spin" />}Post Assessment</button>
         </div>
       </Modal>}</AnimatePresence>
 
@@ -455,7 +488,7 @@ export default function TeacherDashboard() {
           {!flagStudent.flagged && <textarea value={flagReason} onChange={e => setFlagReason(e.target.value)} rows={2} className="w-full px-3 py-2 border border-slate-200 dark:border-dark-500 dark:bg-dark-700 dark:text-white rounded-lg text-sm resize-none" placeholder="Reason..." />}
           <div><p className="text-[10px] font-semibold text-slate-500 uppercase mb-2">Tags</p><div className="flex flex-wrap gap-1.5">{AVAILABLE_TAGS.map(tag => <button key={tag} onClick={() => setFlagTags(p => p.includes(tag) ? p.filter(t => t !== tag) : [...p, tag])} className={`px-2 py-1 rounded-full text-[9px] font-bold border transition-all ${flagTags.includes(tag) ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600' : 'border-slate-200 dark:border-dark-500 text-slate-400'}`}>{tag}</button>)}</div></div>
           <div className="flex gap-2">
-            {flagStudent.flagged && <button onClick={async () => { await flagUser(flagStudent.id, false, ''); setShowFlagModal(false); const r = await getUsers(); setStudents(r.data.filter((u: Student) => u.role === 'student')) }} className="flex-1 bg-emerald-600 text-white py-2 rounded-lg text-sm font-medium">Remove Flag</button>}
+            {Boolean(flagStudent.flagged) && <button onClick={async () => { await flagUser(flagStudent.id, false, ''); setShowFlagModal(false); const r = await getUsers(); setStudents(r.data.filter((u: Student) => u.role === 'student')) }} className="flex-1 bg-emerald-600 text-white py-2 rounded-lg text-sm font-medium">Remove Flag</button>}
             <button onClick={handleFlagStudent} disabled={saving||(!flagStudent.flagged && !flagReason)} className="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm font-medium disabled:opacity-50">{flagStudent.flagged ? 'Update' : 'Flag'}</button>
           </div>
         </div>

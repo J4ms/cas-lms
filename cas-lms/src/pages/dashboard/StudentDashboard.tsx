@@ -61,7 +61,7 @@ export default function StudentDashboard() {
   const completedCount = enrolledCourses.filter(e => e.status === 'Completed').length
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col xl:flex-row gap-6">
       {/* Main Content */}
       <div className="flex-1 min-w-0 space-y-6">
         {/* Flagged Warning */}
@@ -137,7 +137,7 @@ export default function StudentDashboard() {
       </div>
 
       {/* Right Panel */}
-      <div className="w-64 space-y-4 hidden xl:block flex-shrink-0">
+      <div className="w-full xl:w-64 space-y-4 flex-shrink-0">
         {/* Profile Card */}
         <div className="bg-surface-card dark:bg-dark-800 rounded-2xl p-5 border border-slate-200 dark:border-dark-600 text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-primary-200 to-primary-100 dark:from-primary-800 dark:to-dark-600 rounded-full mx-auto mb-3 flex items-center justify-center">
