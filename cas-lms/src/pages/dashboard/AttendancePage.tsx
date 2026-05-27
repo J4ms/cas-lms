@@ -183,21 +183,31 @@ export default function AttendancePage() {
       attendance
         .filter((record) => {
           if (!names.has(record.name)) return false
-          const d = new Date(record.date)
-          return d.getMonth() === month && d.getFullYear() === year
+          const parts = record.date.split('-')
+          if (parts.length !== 3) return false
+          const y = parseInt(parts[0], 10)
+          const m = parseInt(parts[1], 10) - 1
+          return m === month && y === year
         })
-        .map((record) => new Date(record.date).getDate()),
+        .map((record) => {
+          const parts = record.date.split('-')
+          return parseInt(parts[2], 10)
+        }),
     )
   }, [attendance, month, year, rosterUsers])
 
-  const selectedDateLabel = selectedDateIso
-    ? new Date(selectedDateIso).toLocaleDateString(undefined, {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : 'Select a date'
+  const selectedDateLabel = useMemo(() => {
+    if (!selectedDateIso) return 'Select a date'
+    const parts = selectedDateIso.split('-')
+    if (parts.length !== 3) return 'Select a date'
+    const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10))
+    return d.toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  }, [selectedDateIso])
 
   const getAllowedStatuses = (role: 'student' | 'teacher'): EditableStatus[] =>
     role === 'student' ? ['present', 'absent', 'excused'] : ['present', 'absent', 'decision']

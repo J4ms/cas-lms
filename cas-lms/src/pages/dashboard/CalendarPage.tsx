@@ -73,9 +73,13 @@ export default function CalendarPage() {
     return events.filter((event) => event.date === selectedDateIso)
   }, [events, selectedDateIso])
 
-  const selectedDateLabel = selectedDateIso
-    ? new Date(selectedDateIso).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-    : 'No date selected'
+  const selectedDateLabel = useMemo(() => {
+    if (!selectedDateIso) return 'No date selected'
+    const parts = selectedDateIso.split('-')
+    if (parts.length !== 3) return 'No date selected'
+    const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10))
+    return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  }, [selectedDateIso])
 
   if (loading) {
     return (

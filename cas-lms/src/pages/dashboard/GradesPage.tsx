@@ -93,7 +93,7 @@ export default function GradesPage() {
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[600px]">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-dark-600">
                     {!isStudent && <th className="text-left text-xs font-medium text-slate-400 px-5 py-3">Student</th>}

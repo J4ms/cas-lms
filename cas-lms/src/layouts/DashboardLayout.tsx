@@ -160,7 +160,7 @@ export default function DashboardLayout() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
         <header className="relative z-30 bg-surface-card dark:bg-dark-800 border-b border-slate-200 dark:border-dark-600 px-4 md:px-8 py-4 flex items-center justify-between transition-colors duration-300">
           <div className="flex items-center gap-4">
